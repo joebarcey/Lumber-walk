@@ -147,7 +147,7 @@ body.has-bg .meter { background: rgba(0,0,0,.4); }
 .nd { color: var(--wood); font-weight: 700; } .nsep { color: var(--dim); } .ns { color: var(--blue); }
 
 /* start page */
-.hgrid { flex: 1; min-height: 0; display: grid; grid-template-rows: repeat(4, minmax(0, 1fr)); gap: 0.4rem; }
+.hgrid { flex: 1; min-height: 0; display: grid; grid-template-rows: repeat(5, minmax(0, 1fr)); gap: 0.4rem; }
 .htab { display: flex; align-items: center; gap: 0.6rem; text-align: left; padding: 0.4rem 0.75rem; min-height: 0; }
 .htab .hi { font-size: 1.9rem; flex: none; width: 2.4rem; text-align: center; }
 .htab .hm { flex: 1; min-width: 0; display: grid; gap: 0.2rem; }
@@ -272,6 +272,37 @@ body.light .wbar { background: #d3d7de; }
 .hitb span { color: #c0322b; }
 body:not(.light) .hitb span { color: #ff8a7e; } body:not(.light) .tile .lp { color: #ff8a7e !important; }
 body.light .top .ttl b, body.light .top .ttl small { white-space: nowrap; }
+
+/* Inventory prep */
+.invhead { flex: none; display: grid; gap: 0.3rem; }
+.invdate { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; border: 0.125rem solid var(--wood); border-radius: 0.666667rem; padding: 0.3rem 0.6rem; font-weight: 700; color: var(--wood); }
+.invdate input { border: 0; background: transparent; font-size: 1rem; padding: 0.2rem; min-width: 0; }
+.invline { font-size: 0.85rem; color: var(--dim); }
+.invline b { color: var(--fg); }
+.inv2 { flex: 1; min-height: 0; display: grid; grid-template-rows: 1fr 1fr; gap: 0.4rem; max-height: 17rem; }
+.invlab { flex: none; font-size: 0.708333rem; font-weight: 800; letter-spacing: .14em; color: var(--wood); text-transform: uppercase; }
+.invnote { font-size: 0.9rem; color: var(--dim); padding: 0.4rem 0.2rem; }
+.item.invrow, .item.invdue { display: flex; align-items: center; gap: 0.5rem; text-align: left; padding: 0.4rem 0.6rem; flex: none; }
+.item.invrow .t, .item.invdue .t { flex: 1; min-width: 0; display: grid; gap: 0.1rem; }
+.item.invrow small, .item.invdue small { color: var(--blue); }
+.item.invrow span, .item.invdue span { font-size: 0.8rem; color: var(--dim); }
+.item.late small { color: #ff6b6b; } .item.late { border-color: #ff6b6b; }
+.item.ok small { color: var(--green); } .item.ok b { color: var(--green); }
+.pcard { align-items: center; }
+.psub { font-size: 0.72rem; font-weight: 600; color: var(--dim); line-height: 1.2; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.psub .pg, .psub .pb { font-style: normal; font-weight: 800; } .psub .pg { color: var(--green); } .psub .pb { color: #ff6b6b; }
+body.light .psub .pb { color: #c0322b; }
+.wdrow { flex: none; display: grid; grid-template-columns: 3rem 1fr 3rem; gap: 0.4rem; align-items: center; height: 3rem; text-align: center; font-size: 0.95rem; }
+.wdrow button { height: 100%; font-size: 1.4rem; }
+.invpct { font-size: 1.2rem; font-weight: 800; color: var(--blue); font-variant-numeric: tabular-nums; }
+.item.ok .invpct { color: var(--green); }
+.phgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.4rem; }
+.phcell { padding: 0.25rem; display: grid; gap: 0.2rem; font-size: 0.8rem; color: var(--dim); }
+.phcell img { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; border-radius: 0.4rem; display: block; }
+.phbig { flex: 1; min-height: 0; display: grid; place-items: center; }
+.phbig img { max-width: 100%; max-height: 100%; border-radius: 0.5rem; }
+.phtake { display: grid; place-items: center; border: 0.125rem solid var(--wood); border-radius: 0.666667rem; color: var(--wood); cursor: pointer; }
+body.light .item.late small { color: #c0322b; } body.light .item.late { border-color: #c0322b; }
 </style>
 </head>
 <body>
@@ -717,6 +748,7 @@ body.light .top .ttl b, body.light .top .ttl small { white-space: nowrap; }
         tab("walk", "🪵", "Lumber Walk", walkLine, t.met, t.no, TOTAL, t.left ? "" : " gt g" + g) +
         tab("daily", "☀️", "Daily", '<b>' + dp.d + ' of ' + dp.n + '</b> done today', dp.d, 0, dp.n, dp.d === dp.n ? " alldone" : "") +
         tab("weekly", "📅", "Weekly", '<b>' + wp.d + ' of ' + wp.n + '</b> done · ' + WLABEL, wp.d, 0, wp.n, wp.d === wp.n ? " alldone" : "") +
+        tab("inv", "📦", "Inventory prep", invHubLine(), invTotal("prep"), 0, INV_TOTAL, invTotal("prep") === INV_TOTAL && invTotal("cc") === INV_TOTAL ? " alldone" : "") +
         tab("hist", "📊", "History", '<b>' + historyDays().length + ' days</b> · last 30 days &amp; weeks', 0, 0, 1, " nobar") +
       '</div>' +
       '<button class="focusable b wide nt" data-k="notes">📝 Work notes</button>';
@@ -1072,7 +1104,7 @@ body.light .top .ttl b, body.light .top .ttl small { white-space: nowrap; }
   var IS_PHONE = (function () { try { return innerHeight > innerWidth * 1.2 && matchMedia("(pointer: coarse)").matches; } catch (e) { return false; } })();
   if (IS_PHONE) document.body.classList.add("light");
   var BG_KEY = "plw-bg-", bgMenu = false;
-  function pageKey() { return { hobs: "history", hist: "history", hday: "history", hweek: "history", hub: "hub", list: "tasks", obsdone: "tasks", home: "home", zone: "areas", sum: "summary", notes: "notes", note: "notes", write: "notes" }[S.view] || "home"; }
+  function pageKey() { return { hobs: "history", hist: "history", hday: "history", hweek: "history", hub: "hub", list: "tasks", obsdone: "tasks", home: "home", zone: "areas", sum: "summary", notes: "notes", note: "notes", write: "notes", inv: "inventory", invareas: "inventory", invside: "inventory", invph: "inventory", invpic: "inventory" }[S.view] || "home"; }
   function getBg(k) { try { return localStorage.getItem(BG_KEY + k) || ""; } catch (e) { return ""; } }
   function applyBg() {
     var url = IS_PHONE ? getBg(pageKey()) : "";
@@ -1116,13 +1148,301 @@ body.light .top .ttl b, body.light .top .ttl small { white-space: nowrap; }
     rd.readAsDataURL(file);
   });
 
+  /* ---------- Inventory prep + cycle count ----------
+     Binder prep (placards, counts, zoning) and a recount of every bay, scheduled back from the count date.
+     Checks sync between phone and glasses with the rest of the walk; page photos stay on the phone. */
+  var INV_K = "plw-inv";
+  var INV_AREAS = [
+    { id: "15", name: "Aisle 15", sub: "Project boards & 1x" },
+    { id: "16", name: "Aisle 16", sub: "Concrete" },
+    { id: "17", name: "Aisle 17", sub: "Plywood & railing" },
+    { id: "18", name: "Aisle 18", sub: "Dimensional lumber" },
+    { id: "49", name: "Aisle 49", sub: "Insulation" },
+    { id: "50", name: "Aisle 50", sub: "Roofing & driveway sealers" },
+    { id: "51", name: "Aisle 51", sub: "Furring, siding & gutters" },
+    { id: "52", name: "Aisle 52", sub: "Dimensional lumber" },
+    { id: "E", name: "Fronts & backs", sub: "Shared ends" }
+  ];
+  var END_PAIRS = ["15 | 16", "16 | 17", "17 | 18", "49 | 50", "50 | 51", "51 | 52"];
+  function invSides(a) { return a.id === "E" ? [{ k: "f", n: "Fronts" }, { k: "b", n: "Backs" }] : [{ k: "o", n: "Odd side" }, { k: "e", n: "Even side" }]; }
+  function invBays(a, side) {
+    if (a.id === "E") return END_PAIRS.map(function (p) { return p; });
+    var out = []; for (var b = side === "o" ? 1 : 2; b <= 26; b += 2) out.push(String(b)); return out;
+  }
+  function invAreaBays(a) { var n = 0; invSides(a).forEach(function (s) { n += invBays(a, s.k).length; }); return n; }
+  var INV_TOTAL = INV_AREAS.reduce(function (t, a) { return t + invAreaBays(a); }, 0);   /* 220 */
+  var INV = { date: "", start: "", wd: 5, p: {}, c: {}, sc: {} };
+  function loadInv() {
+    try { var v = JSON.parse(localStorage.getItem(INV_K) || "null"); if (v) INV = { date: v.date || "", start: v.start || "", wd: v.wd || 5, p: v.p || {}, c: v.c || {}, sc: v.sc || {} }; } catch (e) {}
+  }
+  function saveInv() { try { localStorage.setItem(INV_K, JSON.stringify(INV)); } catch (e) {} markSync(INV_K); }
+  loadInv();
+  function bk(a, s, b) { return a + ":" + s + ":" + b; }
+  function invCount(mode, a, side) {
+    var m = mode === "cc" ? INV.c : INV.p, d = 0, n = 0;
+    (side ? [{ k: side }] : invSides(a)).forEach(function (s) { invBays(a, s.k).forEach(function (b) { n++; if (m[bk(a.id, s.k, b)]) d++; }); });
+    return { d: d, n: n };
+  }
+  function invTotal(mode) { var d = 0; INV_AREAS.forEach(function (a) { d += invCount(mode, a).d; }); return d; }
+  function addDays(iso, n) { var d = dateOf(iso); d.setDate(d.getDate() + n); return isoOf(d); }
+  function daysBetween(a, b) { return Math.round((dateOf(b) - dateOf(a)) / 864e5); }
+  /* Pace: spread what's left evenly over the work days before the final walk (the last week before the count). */
+  function invWd() { return Math.min(7, Math.max(1, +INV.wd || 5)); }
+  function invDeadline() { return INV.date ? addDays(INV.date, -7) : ""; }
+  function workDays(from, to) { var cd = daysBetween(from, to); return cd > 0 ? Math.max(1, Math.round(cd * invWd() / 7)) : 0; }
+  function invDoneToday(mode) { var m = mode === "cc" ? INV.c : INV.p, n = 0; Object.keys(m).forEach(function (k) { if (m[k] === S.date) n++; }); return n; }
+  function invPace(mode) {
+    var done = invTotal(mode), today = invDoneToday(mode), left = INV_TOTAL - done, startLeft = left + today;
+    var r = { done: done, today: today, left: left, per: 0, goal: 0, todayLeft: 0, wdl: 0, diff: null };
+    if (!INV.date) return r;
+    var dl = invDeadline(); r.wdl = workDays(S.date, dl);
+    r.per = r.wdl ? Math.ceil(startLeft / r.wdl) : startLeft;
+    r.goal = Math.min(r.per, startLeft); r.todayLeft = Math.max(0, r.goal - today);
+    var tot = workDays(INV.start || S.date, dl);
+    if (tot && r.wdl <= tot) { var expect = Math.round(INV_TOTAL * (tot - r.wdl) / tot); r.diff = (done - today) - expect; }
+    return r;
+  }
+  /* The next open bays in walking order, grouped by side: "Aisle 15 Odd 7–25 · Even 2–4" */
+  function invNext(mode, n) {
+    var m = mode === "cc" ? INV.c : INV.p, groups = [], cur = null;
+    INV_AREAS.some(function (a) {
+      return invSides(a).some(function (sd) {
+        return invBays(a, sd.k).some(function (b) {
+          if (n <= 0) return true;
+          if (m[bk(a.id, sd.k, b)]) return false;
+          var g = a.id + sd.k;
+          if (!cur || cur.g !== g) { cur = { g: g, a: a, sd: sd, bays: [] }; groups.push(cur); }
+          cur.bays.push(b); n--; return false;
+        });
+      });
+    });
+    return groups.map(function (g) {
+      var bs = g.bays, rng = bs.length > 1 ? bs[0] + "–" + bs[bs.length - 1] : bs[0];
+      if (g.a.id === "E") return g.sd.n + " " + (bs.length > 1 ? bs.length + " ends" : bs[0]);
+      return g.a.name + " " + g.sd.n.replace(" side", "") + " " + rng;
+    }).join(" · ");
+  }
+  function areaState(i) {
+    var a = INV_AREAS[i], p = invCount("prep", a), c = invCount("cc", a);
+    return { a: a, p: p, c: c, done: p.d === p.n && c.d === c.n };
+  }
+  function shortDay(iso) { return iso ? dayLabel(iso) : ""; }
+  function invHubLine() {
+    if (!INV.date) return '<b>Set the count date</b> · prep ' + pc(invTotal("prep"), INV_TOTAL) + '% · count ' + pc(invTotal("cc"), INV_TOTAL) + '%';
+    var left = daysBetween(S.date, INV.date), p = invPace("prep"), c = invPace("cc");
+    if (left < 0) return '<b>Count done</b>';
+    return '<b>' + (left ? left + ' days' : 'Count day') + '</b> · prep ' + p.today + '/' + p.goal + ' · count ' + c.today + '/' + c.goal;
+  }
+  function paceCard(k, icon, title, mode) {
+    var r = invPace(mode), line, sub;
+    if (r.left === 0) { line = '<b>All ' + INV_TOTAL + ' bays done</b>'; sub = ''; }
+    else if (!INV.date) { line = '<b>' + r.done + ' of ' + INV_TOTAL + '</b> done'; sub = 'Set the count date for a daily goal'; }
+    else {
+      line = '<b>Today ' + r.today + '/' + r.goal + '</b> · ' + r.per + ' a day · ' + r.left + ' left';
+      var pace = r.diff == null ? '' : r.diff >= 0 ? '<i class="pg">' + (r.diff ? r.diff + ' ahead' : 'on pace') + '</i> · ' : '<i class="pb">' + (-r.diff) + ' behind</i> · ';
+      sub = pace + (r.todayLeft ? 'Next: ' + esc(invNext(mode, r.todayLeft)) : 'Today\u2019s goal done ✔');
+    }
+    return '<button class="focusable htab pcard' + (r.left === 0 || (INV.date && !r.todayLeft) ? ' alldone' : '') + '" data-k="' + k + '"><span class="hi">' + icon + '</span>' +
+      '<span class="hm"><span class="ht">' + title + '</span><span class="hl">' + line + '</span>' + meter(INV.date ? r.today : r.done, 0, INV.date ? Math.max(1, r.goal) : INV_TOTAL) +
+      (sub ? '<span class="psub">' + sub + '</span>' : '') + '</span><span class="hc">›</span></button>';
+  }
+  function invView() {
+    var left = INV.date ? daysBetween(S.date, INV.date) : null, dl = invDeadline();
+    var dateLine = INV.date
+      ? '<b>' + esc(shortDay(INV.date)) + '</b> · ' + (left > 0 ? left + ' days to go' : left === 0 ? 'today' : 'past') + ' · finish by <b>' + esc(shortDay(addDays(dl, -1))) + '</b>, then final walk'
+      : (IS_PHONE ? 'No date yet. Tap to set it.' : 'No date yet. Set it on your phone.');
+    var dateCtl = IS_PHONE ? '<label class="invdate"><span>📅 Count date</span><input type="date" id="invdate" value="' + esc(INV.date) + '"></label>' : '';
+    var wd = invWd(), wdl = INV.date ? workDays(S.date, dl) : 0;
+    var wdRow = '<div class="wdrow"><button class="focusable b" data-k="iwd-" aria-label="Fewer work days">−</button><span><b>' + wd + '</b> work days a week' + (INV.date ? ' · <b>' + wdl + '</b> left' : '') + '</span><button class="focusable b" data-k="iwd+" aria-label="More work days">＋</button></div>';
+    return '<div class="top"><button class="focusable b back" data-k="back">‹ Back</button><div class="ttl"><small>Inventory</small><b>Inventory prep</b></div></div>' +
+      '<div class="invhead">' + dateCtl + '<div class="invline">' + dateLine + '</div></div>' +
+      '<div class="inv2">' + paceCard("invp", "📋", "Binder prep", "prep") + paceCard("invc", "🔢", "Cycle count", "cc") + '</div>' +
+      wdRow;
+  }
+
+  function invAreasView() {
+    var mode = S.imode || "prep";
+    var rows = INV_AREAS.map(function (a, i) {
+      var st = areaState(i), sides = invSides(a).map(function (s) { var c = invCount(mode, a, s.k); return s.n.replace(" side", "") + ' ' + c.d + '/' + c.n; }).join(' · ');
+      var c = mode === "cc" ? st.c : st.p, all = c.d === c.n;
+      return '<button class="focusable item invrow' + (all ? ' ok' : '') + '" data-k="ia:' + i + '"><div class="t"><small>' + (all ? '✔ Done' : esc(a.sub)) + '</small>' +
+        '<b>' + esc(a.name) + '</b><span>' + sides + '</span></div><span class="invpct">' + pc(c.d, c.n) + '%</span></button>';
+    }).join("");
+    var d = invTotal(mode);
+    return '<div class="top"><button class="focusable b back" data-k="back">‹ Back</button><div class="ttl"><small>Inventory</small><b>' + (mode === "cc" ? "Cycle count" : "Binder prep") + '</b></div>' +
+      '<div class="pct' + (d === INV_TOTAL ? ' all' : '') + '">' + pc(d, INV_TOTAL) + '%</div></div>' +
+      meter(d, 0, INV_TOTAL) +
+      '<div class="seg2"><button class="focusable b' + (mode === "prep" ? ' on' : '') + '" data-k="imp">📋 Prep</button><button class="focusable b' + (mode === "cc" ? ' on' : '') + '" data-k="imc">🔢 Count</button></div>' +
+      '<div class="scroll">' + rows + '</div>';
+  }
+
+  function invSideView() {
+    var mode = S.imode || "prep", a = INV_AREAS[S.iarea], sides = invSides(a);
+    if (!sides.some(function (s) { return s.k === S.iside; })) S.iside = sides[0].k;
+    var side = S.iside, m = mode === "cc" ? INV.c : INV.p, c = invCount(mode, a, side), skey = a.id + ":" + side;
+    var rows = invBays(a, side).map(function (b) {
+      var k = bk(a.id, side, b), v = m[k];
+      var label = a.id === "E" ? (side === "f" ? "Front " : "Back ") + b : "Bay " + b;
+      var sub = v ? (mode === "cc" ? "Counted " : "Verified ") + shortDay(v) : (mode === "cc" ? "Not counted yet" : "Placards, counts, zoning, labels, damages");
+      return '<div class="trow' + (v ? ' on' : '') + '"><button class="focusable tchk' + (v ? ' on' : '') + '" data-k="ib:' + b + '" aria-label="' + esc(label) + ' done">' + (v ? '✔' : '') + '</button>' +
+        '<button class="focusable ttxt" data-k="ib:' + b + '"><b>' + esc(label) + '</b><small>' + esc(sub) + '</small></button></div>';
+    }).join("");
+    var segs = '<div class="seg2">' + sides.map(function (s) { var cc = invCount(mode, a, s.k); return '<button class="focusable b' + (s.k === side ? ' on' : '') + '" data-k="is:' + s.k + '">' + s.n + ' ' + cc.d + '/' + cc.n + '</button>'; }).join("") + '</div>';
+    var nPh = invPhotos(skey).length, done = INV.sc[skey];
+    var foot = mode === "prep"
+      ? '<div class="row2">' + (IS_PHONE ? '<button class="focusable b nt" data-k="iph">📷 Page' + (nPh ? ' (' + nPh + ')' : '') + '</button>' : '<button class="focusable b" data-k="iall">✔ Mark all</button>') +
+        '<button class="focusable b' + (done ? ' go' : '') + '" data-k="isc">' + (done ? '✔ Side signed ' + esc(shortDay(done)) : '✍️ Sign side complete') + '</button></div>'
+      : '<div class="row2"><button class="focusable b" data-k="iall">✔ Mark all</button><button class="focusable b go" data-k="inext">Next side ›</button></div>';
+    return '<div class="top"><button class="focusable b back" data-k="back">‹ Back</button><div class="ttl"><small>' + (mode === "cc" ? "Cycle count" : "Binder prep") + ' · ' + esc(a.sub) + '</small><b>' + esc(a.name) + '</b></div>' +
+      '<div class="pct' + (c.d === c.n ? ' all' : '') + '">' + c.d + '/' + c.n + '</div></div>' +
+      segs + '<div class="scroll">' + rows + '</div>' + foot;
+  }
+
+  /* Page photos: kept on this phone only (they're too big to sync), shrunk first. */
+  var PH = [], phDB = null;
+  function phOpen(cb) {
+    if (phDB) return cb(phDB);
+    try {
+      var r = indexedDB.open("plw-photos", 1);
+      r.onupgradeneeded = function () { r.result.createObjectStore("p", { keyPath: "id" }); };
+      r.onsuccess = function () { phDB = r.result; cb(phDB); };
+      r.onerror = function () { cb(null); };
+    } catch (e) { cb(null); }
+  }
+  function phLoad() {
+    if (!IS_PHONE) return;
+    phOpen(function (db) {
+      if (!db) return;
+      var out = [], cur = db.transaction("p").objectStore("p").openCursor();
+      cur.onsuccess = function () { var c = cur.result; if (c) { out.push(c.value); c.continue(); } else { PH = out.sort(function (a, b) { return b.at - a.at; }); if (/^inv/.test(S.view)) render(); } };
+    });
+  }
+  phLoad();
+  function invPhotos(skey) { return PH.filter(function (p) { return p.side === skey; }); }
+  function phAdd(skey, url) {
+    var rec = { id: uid(), side: skey, at: Date.now(), url: url };
+    phOpen(function (db) {
+      if (!db) { S.toast = "Couldn't save the photo on this phone"; render(); return; }
+      var tx = db.transaction("p", "readwrite"); tx.objectStore("p").put(rec);
+      tx.oncomplete = function () { PH.unshift(rec); S.toast = "Page photo saved"; render(); };
+      tx.onerror = function () { S.toast = "Phone storage is full. Delete an old photo."; render(); };
+    });
+  }
+  function phDel(id) {
+    phOpen(function (db) {
+      if (!db) return;
+      var tx = db.transaction("p", "readwrite"); tx.objectStore("p").delete(id);
+      tx.oncomplete = function () { PH = PH.filter(function (p) { return p.id !== id; }); S.toast = "Photo deleted"; S.view = "invph"; render(); };
+    });
+  }
+  function invPhView() {
+    var a = INV_AREAS[S.iarea], skey = a.id + ":" + S.iside, list = invPhotos(skey), sName = (invSides(a).find(function (s) { return s.k === S.iside; }) || {}).n;
+    var grid = list.length ? '<div class="phgrid">' + list.map(function (p) {
+      return '<button class="focusable phcell" data-k="ipv:' + p.id + '"><img src="' + p.url + '" alt=""><span>' + esc(shortDay(isoOf(new Date(p.at)))) + '</span></button>';
+    }).join("") + '</div>' : '<div class="empty">No photos yet. Snap the laminated page to keep a dated record.</div>';
+    return '<div class="top"><button class="focusable b back" data-k="back">‹ Back</button><div class="ttl"><small>' + esc(a.name) + '</small><b>' + esc(sName) + ' photos</b></div></div>' +
+      '<div class="scroll">' + grid + '</div>' +
+      '<label class="b wide nt phtake">📷 Take page photo<input type="file" id="phfile" accept="image/*" capture="environment" hidden></label>';
+  }
+  function invPicView() {
+    var p = PH.find(function (x) { return x.id === S.ipic; });
+    if (!p) { S.view = "invph"; return invPhView(); }
+    return '<div class="top"><button class="focusable b back" data-k="back">‹ Back</button><div class="ttl"><small>Page photo</small><b>' + esc(shortDay(isoOf(new Date(p.at)))) + '</b></div></div>' +
+      '<div class="phbig"><img src="' + p.url + '" alt="Photo of the binder page"></div>' +
+      '<button class="focusable b wide' + (S.confirm === p.id ? ' sure' : '') + '" data-k="ipd">' + (S.confirm === p.id ? 'Tap again to delete' : '🗑 Delete photo') + '</button>';
+  }
+  function wireInv() {
+    var di = document.getElementById("invdate");
+    if (di) di.addEventListener("change", function () {
+      INV.date = di.value || "";
+      INV.start = S.date;
+      saveInv(); S.toast = INV.date ? "Schedule built" : "Count date cleared"; render();
+    });
+    var pf = document.getElementById("phfile");
+    if (pf) pf.addEventListener("change", function (e) {
+      var file = e.target.files && e.target.files[0]; e.target.value = ""; if (!file) return;
+      var skey = INV_AREAS[S.iarea].id + ":" + S.iside, rd = new FileReader();
+      rd.onload = function () {
+        var img = new Image();
+        img.onload = function () {
+          var sc = Math.min(1, 1600 / Math.max(img.width, img.height)), c = document.createElement("canvas");
+          c.width = Math.round(img.width * sc); c.height = Math.round(img.height * sc);
+          c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+          phAdd(skey, c.toDataURL("image/jpeg", 0.75));
+        };
+        img.onerror = function () { S.toast = "Couldn't open that picture"; render(); };
+        img.src = rd.result;
+      };
+      rd.readAsDataURL(file);
+    });
+  }
+  /* Returns true when it handled the key. */
+  function invAct(k) {
+    if (k === "inv") { S.view = "inv"; S.confirm = false; render(); return true; }
+    if (k === "invp" || k === "invc") { S.imode = k === "invc" ? "cc" : "prep"; S.view = "invareas"; S.iback = "inv"; render(); return true; }
+    if (k === "imp" || k === "imc") { S.imode = k === "imc" ? "cc" : "prep"; S.focus = k; render(); return true; }
+    if (k === "iwd-" || k === "iwd+") { INV.wd = Math.min(7, Math.max(1, invWd() + (k === "iwd+" ? 1 : -1))); saveInv(); S.focus = k; render(); return true; }
+    if (k.indexOf("ia:") === 0) {
+      S.iareaBack = S.view; S.iarea = +k.slice(3); S.imode = S.imode || "prep";
+      var a = INV_AREAS[S.iarea], sides = invSides(a);
+      S.iside = (sides.find(function (s) { var c = invCount(S.imode, a, s.k); return c.d < c.n; }) || sides[0]).k;
+      S.view = "invside"; render(); return true;
+    }
+    if (k.indexOf("is:") === 0) { S.iside = k.slice(3); S.focus = k; render(); return true; }
+    if (k.indexOf("ib:") === 0) {
+      var a2 = INV_AREAS[S.iarea], m = S.imode === "cc" ? INV.c : INV.p, key = bk(a2.id, S.iside, k.slice(3));
+      var sc = app.querySelector(".scroll"), keep = sc ? sc.scrollTop : null;
+      if (m[key]) delete m[key]; else m[key] = S.date;
+      saveInv();
+      var bays = invBays(a2, S.iside), i = bays.indexOf(k.slice(3)), nxt = null;
+      if (m[key]) for (var j = i + 1; j < bays.length; j++) if (!m[bk(a2.id, S.iside, bays[j])]) { nxt = bays[j]; break; }
+      S.focus = "ib:" + (nxt || k.slice(3)); S.keepScroll = keep; render(); return true;
+    }
+    if (k === "iall") {
+      if (!S.confirm) { S.confirm = "iall"; S.toast = "Tap again to mark every bay on this side"; S.focus = "iall"; render(); return true; }
+      var a3 = INV_AREAS[S.iarea], m3 = S.imode === "cc" ? INV.c : INV.p;
+      invBays(a3, S.iside).forEach(function (b) { var kk = bk(a3.id, S.iside, b); if (!m3[kk]) m3[kk] = S.date; });
+      saveInv(); S.confirm = false; S.focus = "iall"; render(); return true;
+    }
+    if (k === "isc") {
+      var sk = INV_AREAS[S.iarea].id + ":" + S.iside;
+      if (INV.sc[sk]) delete INV.sc[sk]; else INV.sc[sk] = S.date;
+      saveInv(); S.focus = "isc"; render(); return true;
+    }
+    if (k === "inext") {
+      var a4 = INV_AREAS[S.iarea], sides4 = invSides(a4), si = sides4.findIndex(function (s) { return s.k === S.iside; });
+      if (si < sides4.length - 1) S.iside = sides4[si + 1].k;
+      else if (S.iarea < INV_AREAS.length - 1) { S.iarea++; S.iside = invSides(INV_AREAS[S.iarea])[0].k; }
+      else { S.view = "invareas"; }
+      render(); return true;
+    }
+    if (k === "iph") { S.view = "invph"; S.confirm = false; render(); return true; }
+    if (k.indexOf("ipv:") === 0) { S.ipic = k.slice(4); S.confirm = false; S.view = "invpic"; render(); return true; }
+    if (k === "ipd") {
+      if (S.confirm !== S.ipic) { S.confirm = S.ipic; S.focus = "ipd"; render(); return true; }
+      S.confirm = false; phDel(S.ipic); return true;
+    }
+    return false;
+  }
+  function invBack() {
+    var v = S.view;
+    if (v === "inv") { S.view = "hub"; S.focus = "inv"; return true; }
+    if (v === "invareas") { S.view = "inv"; S.focus = S.imode === "cc" ? "invc" : "invp"; return true; }
+    if (v === "invside") { S.view = "invareas"; S.focus = "ia:" + S.iarea; S.confirm = false; return true; }
+    if (v === "invph") { S.view = "invside"; S.focus = "iph"; return true; }
+    if (v === "invpic") { S.view = "invph"; S.focus = "ipv:" + S.ipic; S.confirm = false; return true; }
+    return false;
+  }
+
   var app = document.getElementById("app");
   function render() {
     var v = S.view;
     app.innerHTML = v === "hist" ? histView() : v === "hobs" ? histObsView() : v === "hday" ? histDayView() : v === "hweek" ? histWeekView() :
       v === "hub" ? hubView() : v === "list" ? listView() : v === "obsdone" ? obsDoneView() :
       v === "home" ? home() : v === "zone" ? zoneView() : v === "sum" ? summary() :
-      v === "notes" ? notesView() : v === "note" ? noteView() : v === "plan" ? planView() : writeView();
+      v === "notes" ? notesView() : v === "note" ? noteView() : v === "plan" ? planView() :
+      v === "inv" ? invView() : v === "invareas" ? invAreasView() : v === "invside" ? invSideView() :
+      v === "invph" ? invPhView() : v === "invpic" ? invPicView() : writeView();
     applyBg(); addBgButton();
     if (S.toast) { var t = document.createElement("div"); t.className = "toast"; t.textContent = S.toast; app.appendChild(t); S.toast = ""; setTimeout(function () { t.remove(); }, 2600); }
     var want = S.focus, el = null;
@@ -1130,14 +1450,15 @@ body.light .top .ttl b, body.light .top .ttl small { white-space: nowrap; }
     if (want) el = app.querySelector('[data-k="' + want + '"]:not(:disabled)');
     if (!el) {
       var firstOpenTask = (TASKS[S.list].find(function (tk) { return !isDone(S.list, tk); }) || TASKS[S.list][0] || {}).id;
-      var def = { hobs: IS_PHONE ? "mail" : "back", write: S.w && S.w.mode === "obs" ? "oname" : "say", hist: S.htab === "weeks" ? "hweeks" : S.htab === "obs" ? "hobs" : "hdays", hday: "back", hweek: "back", plan: "plansend", hub: "walk", list: "tc:" + firstOpenTask, obsdone: "mail", home: "cont", zone: "y:" + SECTIONS[S.zone].ids[firstOpen(SECTIONS[S.zone])], sum: "back", notes: IS_PHONE ? "back" : "say", note: "back" }[S.view];
+      var def = { hobs: IS_PHONE ? "mail" : "back", write: S.w && S.w.mode === "obs" ? "oname" : "say", hist: S.htab === "weeks" ? "hweeks" : S.htab === "obs" ? "hobs" : "hdays", hday: "back", hweek: "back", plan: "plansend", hub: "walk", list: "tc:" + firstOpenTask, obsdone: "mail", home: "cont", zone: "y:" + SECTIONS[S.zone].ids[firstOpen(SECTIONS[S.zone])], sum: "back", notes: IS_PHONE ? "back" : "say", note: "back", inv: "invp", invareas: "ia:0", invph: "back", invpic: "back",
+        invside: S.view === "invside" ? "ib:" + ((function () { var a = INV_AREAS[S.iarea], m = S.imode === "cc" ? INV.c : INV.p, bs = invBays(a, S.iside); return bs.find(function (b) { return !m[bk(a.id, S.iside, b)]; }) || bs[0]; })()) : "" }[S.view];
       el = app.querySelector('[data-k="' + def + '"]:not(:disabled)') || app.querySelector(".focusable:not(:disabled)");
       if (S.view === "sum") { var r = app.querySelector(".item"); if (r) el = r; }
     }
     var sc = app.querySelector('.scroll'); if (sc && S.keepScroll != null) { sc.scrollTop = S.keepScroll; } S.keepScroll = null;
     if (el && IS_PHONE && el.tagName === "INPUT" && !want) el = app.querySelector(".focusable:not(input):not(:disabled)");   /* no surprise keyboard on the phone */
     if (el) { el.focus({ preventScroll: true }); el.scrollIntoView({ block: 'nearest' }); }
-    wireSay(); wireDrag();
+    wireSay(); wireDrag(); wireInv();
   }
   /* Phone: in Edit list, hold ☰ and drag a task up or down */
   function wireDrag() {
@@ -1226,6 +1547,7 @@ body.light .top .ttl b, body.light .top .ttl small { white-space: nowrap; }
   /* ---------- actions ---------- */
   function openZone(zi, focus) { S.zone = zi; S.view = "zone"; S.confirm = false; S.focus = focus || null; }
   function goBack() {
+    if (invBack()) { render(); return; }
     S.confirm = false; bgMenu = false;
     if (S.view === "zone") { if (S.origin === "sum") { S.view = "sum"; } else { S.view = "home"; S.focus = "z:" + S.zone; } }
     else if (S.view === "sum") { S.view = "home"; S.focus = "sum"; }
@@ -1254,6 +1576,7 @@ body.light .top .ttl b, body.light .top .ttl small { white-space: nowrap; }
 
   function act(k) {
     bgMenu = false;
+    if (invAct(k)) return;
     if (k.indexOf("z:") === 0) { S.origin = "home"; openZone(+k.slice(2)); render(); return; }
     if (k === "cont") {
       for (var i = 0; i < ORDER.length; i++) if (!S.st[ORDER[i]]) { S.origin = "home"; openZone(ITEM[ORDER[i]].zi, "y:" + ORDER[i]); render(); return; }
@@ -1413,12 +1736,12 @@ body.light .top .ttl b, body.light .top .ttl small { white-space: nowrap; }
   /* ---------- Walk, Daily, Weekly and History sync between glasses and phone ----------
      Its own space in the same Google storage. Each saved day/week is one item; the newest change wins. */
   function walkKeys() {
-    var cut = isoOf(new Date(now.getFullYear(), now.getMonth(), now.getDate() - 62)), out = ["plw-tasks"];
+    var cut = isoOf(new Date(now.getFullYear(), now.getMonth(), now.getDate() - 62)), out = ["plw-tasks", "plw-inv"];
     ["plw-g:", "plw-d:", "plw-w:"].forEach(function (p) { savedKeys(p).forEach(function (d) { if (d >= cut) out.push(p + d); }); });
     return out;
   }
   function inWindow(k) {
-    if (k === "plw-tasks") return true;
+    if (k === "plw-tasks" || k === "plw-inv") return true;
     var m = /^plw-[gdw]:(\d{4}-\d\d-\d\d)$/.exec(k); if (!m) return false;
     return m[1] >= isoOf(new Date(now.getFullYear(), now.getMonth(), now.getDate() - 62));
   }
@@ -1445,7 +1768,7 @@ body.light .top .ttl b, body.light .top .ttl small { white-space: nowrap; }
         try { localStorage.setItem(UK, JSON.stringify(SU)); } catch (e) {}
         if (changed) {
           try { var t = JSON.parse(localStorage.getItem("plw-tasks") || "null"); if (t && t.daily && t.weekly) TASKS = t; } catch (e) {}
-          load();
+          load(); loadInv();
           var a = document.activeElement;
           if (!(a && (a.tagName === "INPUT" || a.tagName === "TEXTAREA")) && !S.confirm && !S.edit) {
             S.focus = (a && a.getAttribute && a.getAttribute("data-k")) || S.focus; render();
