@@ -279,7 +279,52 @@ body.light .top .ttl b, body.light .top .ttl small { white-space: nowrap; }
 .invdate input { border: 0; background: transparent; font-size: 1rem; padding: 0.2rem; min-width: 0; }
 .invline { font-size: 0.85rem; color: var(--dim); }
 .invline b { color: var(--fg); }
-.inv2 { flex: 1; min-height: 0; display: grid; grid-template-rows: 1fr 1fr; gap: 0.4rem; max-height: 17rem; }
+.invs { gap: 0.5rem; }
+.ihero { flex: none; display: flex; align-items: center; gap: 0.8rem; padding: 0.6rem 0.8rem; border: 0.125rem solid var(--line2); border-radius: 1rem; }
+.iring { --p: 0; flex: none; width: 4.8rem; height: 4.8rem; border-radius: 50%; display: grid; place-items: center;
+  background: conic-gradient(var(--green) calc(var(--p) * 1%), var(--line) 0); }
+.iring span { width: 3.9rem; height: 3.9rem; border-radius: 50%; background: var(--bg); display: grid; place-content: center; text-align: center; line-height: 1; gap: 0.1rem; }
+.iring b { font-size: 1.35rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+.iring small { font-size: 0.58rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--dim); }
+.iring.full b { color: var(--green); }
+.ihm { flex: 1; min-width: 0; display: grid; gap: 0.3rem; }
+.ihm small { font-size: 0.68rem; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: var(--wood); }
+.ihm b { font-size: 1.2rem; font-variant-numeric: tabular-nums; }
+.ihs { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; }
+.ihs em, .icl em { font-style: normal; font-size: 0.8rem; font-weight: 700; color: var(--dim); }
+.ipill { display: inline-block; font-style: normal; font-size: 0.78rem; font-weight: 800; padding: 0.12rem 0.55rem; border-radius: 1rem; border: 0.1rem solid currentColor; white-space: nowrap; }
+.ipill.g { color: var(--green); background: rgba(77,240,140,.12); }
+.ipill.o { color: var(--blue); background: rgba(123,188,255,.12); }
+.ipill.b { color: #ff6b6b; background: rgba(255,107,107,.12); }
+body.light .ipill.g { background: #e1f1e6; } body.light .ipill.o { background: #e2eaf6; } body.light .ipill.b { color: #c0322b; background: #f7e1df; }
+.isched { flex: none; display: grid; gap: 0.4rem; padding: 0.5rem 0.75rem; border: 0.125rem solid var(--wood); border-radius: 1rem; }
+.istops { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 0.4rem; }
+.istop { display: grid; gap: 0.1rem; min-width: 0; text-align: center; }
+.istop:first-child { text-align: left; } .istop:last-child { text-align: right; }
+.istop small { font-size: 0.6rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--wood); }
+.istop b, .istop input { font-size: 0.85rem; font-weight: 700; white-space: nowrap; }
+.istop.pick { position: relative; cursor: pointer; }
+.istop.pick b { color: var(--blue); }
+.istop.pick input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; border: 0; padding: 0; cursor: pointer; }
+.itime { height: 0.35rem; border-radius: 0.2rem; background: var(--line); overflow: hidden; }
+.itime i { display: block; height: 100%; background: var(--wood); }
+.icap { font-size: 0.78rem; color: var(--dim); text-align: center; } .icap b { color: var(--fg); }
+.icard { flex: none; display: grid; gap: 0.4rem; text-align: left; padding: 0.6rem 0.75rem; border-radius: 1rem; }
+.ich { display: flex; align-items: center; gap: 0.5rem; }
+.ici { font-size: 1.4rem; flex: none; } .ict { flex: 1; min-width: 0; font-size: 1.15rem; font-weight: 800; }
+.icp { display: grid; justify-items: end; line-height: 1; font-size: 1.35rem; font-weight: 800; color: var(--blue); font-variant-numeric: tabular-nums; }
+.icp small { font-size: 0.68rem; font-weight: 700; color: var(--dim); margin-top: 0.15rem; }
+.icc { font-size: 1.5rem; color: var(--dim); }
+.icard.alldone { border-color: var(--green); } .icard.alldone .ict, .icard.alldone .icp { color: var(--green); }
+.ibar { position: relative; display: block; height: 0.6rem; border-radius: 0.3rem; background: var(--line); }
+.ibar i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 0.3rem; background: var(--green); }
+.ibar b { position: absolute; top: -0.22rem; bottom: -0.22rem; width: 0.18rem; margin-left: -0.09rem; border-radius: 0.1rem; background: var(--fg); }
+.icl { display: flex; align-items: center; gap: 0.45rem; flex-wrap: wrap; font-size: 0.82rem; font-weight: 700; color: var(--dim); }
+.icl b { color: var(--fg); }
+.icn { font-size: 0.75rem; font-weight: 600; color: var(--dim); line-height: 1.2; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+body.light .ibar, body.light .itime { background: #d3d7de; }
+body.light .ihero, body.light .icard { background-color: #fbfaf7; box-shadow: 0 0.1rem 0.35rem rgba(0,0,0,.07); }
+body.light .iring span { background: #fbfaf7; }
 .invlab { flex: none; font-size: 0.708333rem; font-weight: 800; letter-spacing: .14em; color: var(--wood); text-transform: uppercase; }
 .invnote { font-size: 0.9rem; color: var(--dim); padding: 0.4rem 0.2rem; }
 .item.invrow, .item.invdue { display: flex; align-items: center; gap: 0.5rem; text-align: left; padding: 0.4rem 0.6rem; flex: none; }
@@ -1171,9 +1216,11 @@ body.light .item.late small { color: #c0322b; } body.light .item.late { border-c
   }
   function invAreaBays(a) { var n = 0; invSides(a).forEach(function (s) { n += invBays(a, s.k).length; }); return n; }
   var INV_TOTAL = INV_AREAS.reduce(function (t, a) { return t + invAreaBays(a); }, 0);   /* 220 */
-  var INV = { date: "", start: "", wd: 5, p: {}, c: {}, sc: {} };
+  var INV = { date: "", start: "", wd: 5, p: {}, c: {}, sc: {}, v: 0 };
   function loadInv() {
-    try { var v = JSON.parse(localStorage.getItem(INV_K) || "null"); if (v) INV = { date: v.date || "", start: v.start || "", wd: v.wd || 5, p: v.p || {}, c: v.c || {}, sc: v.sc || {} }; } catch (e) {}
+    try { var v = JSON.parse(localStorage.getItem(INV_K) || "null"); if (v) INV = { date: v.date || "", start: v.start || "", wd: v.wd || 5, p: v.p || {}, c: v.c || {}, sc: v.sc || {}, v: v.v || 0 }; } catch (e) {}
+    /* One-time restart of the pace from Dec 7, 2026 (an older copy on the glasses may drop the flag, so only move a start that is earlier). */
+    if (INV.v !== 2 && (!INV.start || INV.start < "2026-12-07")) { INV.start = "2026-12-07"; INV.v = 2; saveInv(); }
   }
   function saveInv() { try { localStorage.setItem(INV_K, JSON.stringify(INV)); } catch (e) {} markSync(INV_K); }
   loadInv();
@@ -1193,15 +1240,38 @@ body.light .item.late small { color: #c0322b; } body.light .item.late { border-c
   function invDoneToday(mode) { var m = mode === "cc" ? INV.c : INV.p, n = 0; Object.keys(m).forEach(function (k) { if (m[k] === S.date) n++; }); return n; }
   function invPace(mode) {
     var done = invTotal(mode), today = invDoneToday(mode), left = INV_TOTAL - done, startLeft = left + today;
-    var r = { done: done, today: today, left: left, per: 0, goal: 0, todayLeft: 0, wdl: 0, diff: null };
+    var r = { done: done, today: today, left: left, per: 0, goal: 0, todayLeft: 0, wdl: 0 };
     if (!INV.date) return r;
     var dl = invDeadline(); r.wdl = workDays(S.date, dl);
     r.per = r.wdl ? Math.ceil(startLeft / r.wdl) : startLeft;
     r.goal = Math.min(r.per, startLeft); r.todayLeft = Math.max(0, r.goal - today);
-    var tot = workDays(INV.start || S.date, dl);
-    if (tot && r.wdl <= tot) { var expect = Math.round(INV_TOTAL * (tot - r.wdl) / tot); r.diff = (done - today) - expect; }
     return r;
   }
+  /* Schedule: an even share of the bays every work day from the start date to the final walk. */
+  function invSched() {
+    if (!INV.date) return null;
+    var dl = invDeadline(), st = INV.start || S.date, tot = workDays(st, dl), wdl = workDays(S.date, dl);
+    return { dl: dl, st: st, tot: tot, wdl: wdl, before: st > S.date, passed: Math.max(0, tot - wdl) };
+  }
+  /* Bays already checked before the start date count as the starting point; the rest is spread evenly. */
+  function invBase(mode, st) { var m = mode === "cc" ? INV.c : INV.p, n = 0; Object.keys(m).forEach(function (k) { if (m[k] && m[k] < st) n++; }); return n; }
+  function invExpect(total, base, sc, eod) {
+    if (!sc || sc.before) return base;
+    if (!sc.tot || !sc.wdl) return total;
+    return Math.min(total, base + Math.round((total - base) * (sc.passed + (eod ? 1 : 0)) / sc.tot));
+  }
+  /* Ahead: past where you should be by tonight. On schedule: caught up through yesterday. Behind: short of yesterday's mark. */
+  function invStatus(mode) {
+    var sc = invSched(); if (!sc) return null;
+    var modes = mode ? [mode] : ["prep", "cc"], total = INV_TOTAL * modes.length, done = 0, base = 0;
+    modes.forEach(function (md) { done += invTotal(md); base += invBase(md, sc.st); });
+    var a = invExpect(total, base, sc, false), b = invExpect(total, base, sc, true);
+    if (done >= total) return { k: "g", t: "All done", n: 0, exp: total };
+    if (done > b) return { k: "g", t: (done - b) + " ahead", n: 0, exp: b };
+    if (done >= a) return { k: "o", t: "On schedule", n: b - done, exp: b };
+    return { k: "b", t: (a - done) + " behind", n: b - done, exp: b };
+  }
+  function ipill(st) { return '<i class="ipill ' + st.k + '">' + (st.k === "b" ? "⚠ " : st.k === "g" ? "▲ " : "● ") + st.t + '</i>'; }
   /* The next open bays in walking order, grouped by side: "Aisle 15 Odd 7–25 · Even 2–4" */
   function invNext(mode, n) {
     var m = mode === "cc" ? INV.c : INV.p, groups = [], cur = null;
@@ -1231,33 +1301,49 @@ body.light .item.late small { color: #c0322b; } body.light .item.late { border-c
     if (!INV.date) return '<b>Set the count date</b> · prep ' + pc(invTotal("prep"), INV_TOTAL) + '% · count ' + pc(invTotal("cc"), INV_TOTAL) + '%';
     var left = daysBetween(S.date, INV.date), p = invPace("prep"), c = invPace("cc");
     if (left < 0) return '<b>Count done</b>';
-    return '<b>' + (left ? left + ' days' : 'Count day') + '</b> · prep ' + p.today + '/' + p.goal + ' · count ' + c.today + '/' + c.goal;
+    return '<b>' + pc(p.done + c.done, INV_TOTAL * 2) + '%</b> · ' + (left ? left + ' days' : 'Count day') + ' · prep ' + p.today + '/' + p.goal + ' · count ' + c.today + '/' + c.goal;
   }
   function paceCard(k, icon, title, mode) {
-    var r = invPace(mode), line, sub;
-    if (r.left === 0) { line = '<b>All ' + INV_TOTAL + ' bays done</b>'; sub = ''; }
-    else if (!INV.date) { line = '<b>' + r.done + ' of ' + INV_TOTAL + '</b> done'; sub = 'Set the count date for a daily goal'; }
+    var r = invPace(mode), st = invStatus(mode), p = pc(r.done, INV_TOTAL), line, next = "";
+    var tick = st && r.left ? '<b style="left:' + (st.exp / INV_TOTAL * 100) + '%"></b>' : '';
+    if (r.left === 0) line = '<span><b>All ' + INV_TOTAL + ' bays done</b></span>';
+    else if (!INV.date) line = '<span><b>' + r.done + '</b> of ' + INV_TOTAL + ' bays · set a count date</span>';
     else {
-      line = '<b>Today ' + r.today + '/' + r.goal + '</b> · ' + r.per + ' a day · ' + r.left + ' left';
-      var pace = r.diff == null ? '' : r.diff >= 0 ? '<i class="pg">' + (r.diff ? r.diff + ' ahead' : 'on pace') + '</i> · ' : '<i class="pb">' + (-r.diff) + ' behind</i> · ';
-      sub = pace + (r.todayLeft ? 'Next: ' + esc(invNext(mode, r.todayLeft)) : 'Today\u2019s goal done ✔');
+      line = ipill(st) + '<span>Today <b>' + r.today + ' / ' + r.goal + '</b></span>';
+      next = r.todayLeft ? 'Next: ' + esc(invNext(mode, r.todayLeft)) : 'Today\u2019s goal done ✔';
     }
-    return '<button class="focusable htab pcard' + (r.left === 0 || (INV.date && !r.todayLeft) ? ' alldone' : '') + '" data-k="' + k + '"><span class="hi">' + icon + '</span>' +
-      '<span class="hm"><span class="ht">' + title + '</span><span class="hl">' + line + '</span>' + meter(INV.date ? r.today : r.done, 0, INV.date ? Math.max(1, r.goal) : INV_TOTAL) +
-      (sub ? '<span class="psub">' + sub + '</span>' : '') + '</span><span class="hc">›</span></button>';
+    return '<button class="focusable icard' + (r.left === 0 ? ' alldone' : '') + '" data-k="' + k + '">' +
+      '<span class="ich"><span class="ici">' + icon + '</span><span class="ict">' + title + '</span><span class="icp">' + p + '%<small>' + r.done + ' / ' + INV_TOTAL + '</small></span><span class="icc">›</span></span>' +
+      '<span class="ibar"><i style="width:' + p + '%"></i>' + tick + '</span>' +
+      '<span class="icl">' + line + '</span>' +
+      (next ? '<span class="icn">' + next + '</span>' : '') + '</button>';
   }
   function invView() {
-    var left = INV.date ? daysBetween(S.date, INV.date) : null, dl = invDeadline();
-    var dateLine = INV.date
-      ? '<b>' + esc(shortDay(INV.date)) + '</b> · ' + (left > 0 ? left + ' days to go' : left === 0 ? 'today' : 'past') + ' · finish by <b>' + esc(shortDay(addDays(dl, -1))) + '</b>, then final walk'
-      : (IS_PHONE ? 'No date yet. Tap to set it.' : 'No date yet. Set it on your phone.');
-    var dateCtl = IS_PHONE ? '<label class="invdate"><span>📅 Count date</span><input type="date" id="invdate" value="' + esc(INV.date) + '"></label>' : '';
-    var wd = invWd(), wdl = INV.date ? workDays(S.date, dl) : 0;
-    var wdRow = '<div class="wdrow"><button class="focusable b" data-k="iwd-" aria-label="Fewer work days">−</button><span><b>' + wd + '</b> work days a week' + (INV.date ? ' · <b>' + wdl + '</b> left' : '') + '</span><button class="focusable b" data-k="iwd+" aria-label="More work days">＋</button></div>';
+    var sc = invSched(), T = INV_TOTAL * 2, all = invTotal("prep") + invTotal("cc"), pct = pc(all, T), st = invStatus();
+    var hero = '<div class="ihero"><div class="iring' + (all === T ? ' full' : '') + '" style="--p:' + pct + '"><span><b>' + pct + '%</b><small>done</small></span></div>' +
+      '<div class="ihm"><small>Total progress</small><b>' + all + ' of ' + T + ' bays</b>' +
+      '<span class="ihs">' + (st ? ipill(st) : '<em>Set the count date to track pace</em>') + '</span></div></div>';
+    var stop = function (lab, id, iso) {
+      return IS_PHONE && id
+        ? '<label class="istop pick"><small>' + lab + '</small><b>' + esc(shortDay(iso)) + ' ✎</b><input type="date" id="' + id + '" value="' + esc(iso) + '" aria-label="' + lab + ' date"></label>'
+        : '<div class="istop"><small>' + lab + '</small><b>' + (iso ? esc(shortDay(iso)) : '—') + '</b></div>';
+    };
+    var sched;
+    if (sc) {
+      var left = daysBetween(S.date, INV.date), timePct = sc.tot ? Math.min(100, sc.passed / sc.tot * 100) : 100;
+      sched = '<div class="isched"><div class="istops">' + stop("Start", "invstart", sc.st) + stop("Finish by", "", addDays(sc.dl, -1)) + stop("Count", "invdate", INV.date) + '</div>' +
+        '<div class="itime"><i style="width:' + timePct + '%"></i></div>' +
+        '<div class="icap">' + (left > 0 ? '<b>' + left + '</b> days to go · <b>' + sc.wdl + '</b> work days left · then final walk' : left === 0 ? '<b>Count day!</b>' : 'Count date has passed') + '</div></div>';
+    } else {
+      sched = '<div class="isched">' + (IS_PHONE ? '<label class="invdate"><span>📅 Count date</span><input type="date" id="invdate" value=""></label>' : '<div class="icap">No count date yet. Set it on your phone.</div>') + '</div>';
+    }
+    var wd = invWd();
+    var wdRow = '<div class="wdrow"><button class="focusable b" data-k="iwd-" aria-label="Fewer work days">−</button><span><b>' + wd + '</b> work days a week</span><button class="focusable b" data-k="iwd+" aria-label="More work days">＋</button></div>';
     return '<div class="top"><button class="focusable b back" data-k="back">‹ Back</button><div class="ttl"><small>Inventory</small><b>Inventory prep</b></div></div>' +
-      '<div class="invhead">' + dateCtl + '<div class="invline">' + dateLine + '</div></div>' +
-      '<div class="inv2">' + paceCard("invp", "📋", "Binder prep", "prep") + paceCard("invc", "🔢", "Cycle count", "cc") + '</div>' +
-      wdRow;
+      '<div class="scroll invs">' + hero + sched +
+      paceCard("invp", "📋", "Binder prep", "prep") + paceCard("invc", "🔢", "Cycle count", "cc") +
+      (sc ? '<div class="hint">The tick on each bar marks where you should be by tonight.</div>' : '') +
+      wdRow + '</div>';
   }
 
   function invAreasView() {
@@ -1355,8 +1441,13 @@ body.light .item.late small { color: #c0322b; } body.light .item.late { border-c
     var di = document.getElementById("invdate");
     if (di) di.addEventListener("change", function () {
       INV.date = di.value || "";
-      INV.start = S.date;
-      saveInv(); S.toast = INV.date ? "Schedule built" : "Count date cleared"; render();
+      if (!INV.start) INV.start = S.date;
+      saveInv(); S.toast = INV.date ? "Count date saved" : "Count date cleared"; render();
+    });
+    var si = document.getElementById("invstart");
+    if (si) si.addEventListener("change", function () {
+      INV.start = si.value || S.date;
+      saveInv(); S.toast = "Start date saved"; render();
     });
     var pf = document.getElementById("phfile");
     if (pf) pf.addEventListener("change", function (e) {
