@@ -1251,11 +1251,36 @@ body.light .item.late small { color: #c0322b; } body.light .item.late { border-c
   }
   function invAreaBays(a) { var n = 0; invSides(a).forEach(function (s) { n += invBays(a, s.k).length; }); return n; }
   var INV_TOTAL = INV_AREAS.reduce(function (t, a) { return t + invAreaBays(a); }, 0);   /* 220 */
-  var INV = { date: "", start: "", wd: 5, p: {}, c: {}, sc: {}, v: 0 };
+  var INV = { date: "", start: "", wd: 5, p: {}, c: {}, sc: {}, v: 0, t: {} };
   function loadInv() {
-    try { var v = JSON.parse(localStorage.getItem(INV_K) || "null"); if (v) INV = { date: v.date || "", start: v.start || "", wd: v.wd || 5, p: v.p || {}, c: v.c || {}, sc: v.sc || {}, v: v.v || 0 }; } catch (e) {}
+    try { var v = JSON.parse(localStorage.getItem(INV_K) || "null"); if (v) INV = { date: v.date || "", start: v.start || "", wd: v.wd || 5, p: v.p || {}, c: v.c || {}, sc: v.sc || {}, v: v.v || 0, t: v.t || {} }; } catch (e) {}
     /* One-time restart of the pace from Dec 7, 2026 (an older copy on the glasses may drop the flag, so only move a start that is earlier). */
-    if (INV.v !== 2 && (!INV.start || INV.start < "2026-12-07")) { INV.start = "2026-12-07"; INV.v = 2; saveInv(); }
+    if (INV.v !== 2 && (!INV.start || INV.start < "2026-12-07")) { INV.start = "2026-12-07"; INV.v = 2; }   /* in memory only: saving here used to make an old copy look newest and wipe the other device */
+  }
+  /* Every check, date and setting carries its own change time, so phone and glasses merge bay by bay
+     instead of one whole copy replacing the other. */
+  function invStamp(k) { INV.t[k] = Date.now(); }
+  function invMerge(a, b) {
+    a = a || {}; b = b || {};
+    var ta = a.t || {}, tb = b.t || {}, out = { p: {}, c: {}, sc: {}, t: {}, v: Math.max(a.v || 0, b.v || 0) };
+    ["date", "start", "wd"].forEach(function (f) {
+      var x = ta[f] || 0, y = tb[f] || 0;
+      out[f] = x > y ? a[f] : y > x ? b[f] : (a[f] || b[f]);
+      if (x || y) out.t[f] = Math.max(x, y);
+    });
+    ["p", "c", "sc"].forEach(function (m) {
+      var am = a[m] || {}, bm = b[m] || {}, keys = {};
+      Object.keys(am).concat(Object.keys(bm), Object.keys(ta), Object.keys(tb)).forEach(function (k) {
+        if (k.indexOf(m + "~") === 0) keys[k.slice(m.length + 1)] = 1; else if (k.indexOf("~") < 0 && (am[k] || bm[k])) keys[k] = 1;
+      });
+      Object.keys(keys).forEach(function (k) {
+        var tk = m + "~" + k, x = ta[tk] || 0, y = tb[tk] || 0;
+        var v = x > y ? am[k] : y > x ? bm[k] : (am[k] || bm[k]);   /* same time (or no times yet): keep the check */
+        if (v) out[m][k] = v;
+        if (x || y) out.t[tk] = Math.max(x, y);
+      });
+    });
+    return out;
   }
   function saveInv() { try { localStorage.setItem(INV_K, JSON.stringify(INV)); } catch (e) {} markSync(INV_K); }
   loadInv();
@@ -1475,13 +1500,13 @@ body.light .item.late small { color: #c0322b; } body.light .item.late { border-c
   function wireInv() {
     var di = document.getElementById("invdate");
     if (di) di.addEventListener("change", function () {
-      INV.date = di.value || "";
-      if (!INV.start) INV.start = S.date;
+      INV.date = di.value || ""; invStamp("date");
+      if (!INV.start) { INV.start = S.date; invStamp("start"); }
       saveInv(); S.toast = INV.date ? "Count date saved" : "Count date cleared"; render();
     });
     var si = document.getElementById("invstart");
     if (si) si.addEventListener("change", function () {
-      INV.start = si.value || S.date;
+      INV.start = si.value || S.date; invStamp("start");
       saveInv(); S.toast = "Start date saved"; render();
     });
     var pf = document.getElementById("phfile");
@@ -1507,7 +1532,7 @@ body.light .item.late small { color: #c0322b; } body.light .item.late { border-c
     if (k === "inv") { S.view = "inv"; S.confirm = false; render(); return true; }
     if (k === "invp" || k === "invc") { S.imode = k === "invc" ? "cc" : "prep"; S.view = "invareas"; S.iback = "inv"; render(); return true; }
     if (k === "imp" || k === "imc") { S.imode = k === "imc" ? "cc" : "prep"; S.focus = k; render(); return true; }
-    if (k === "iwd-" || k === "iwd+") { INV.wd = Math.min(7, Math.max(1, invWd() + (k === "iwd+" ? 1 : -1))); saveInv(); S.focus = k; render(); return true; }
+    if (k === "iwd-" || k === "iwd+") { invStamp("wd"); INV.wd = Math.min(7, Math.max(1, invWd() + (k === "iwd+" ? 1 : -1))); saveInv(); S.focus = k; render(); return true; }
     if (k.indexOf("ia:") === 0) {
       S.iareaBack = S.view; S.iarea = +k.slice(3); S.imode = S.imode || "prep";
       var a = INV_AREAS[S.iarea], sides = invSides(a);
@@ -1519,6 +1544,7 @@ body.light .item.late small { color: #c0322b; } body.light .item.late { border-c
       var a2 = INV_AREAS[S.iarea], m = S.imode === "cc" ? INV.c : INV.p, key = bk(a2.id, S.iside, k.slice(3));
       var sc = app.querySelector(".scroll"), keep = sc ? sc.scrollTop : null;
       if (m[key]) delete m[key]; else m[key] = S.date;
+      invStamp((S.imode === "cc" ? "c~" : "p~") + key);
       saveInv();
       var bays = invBays(a2, S.iside), i = bays.indexOf(k.slice(3)), nxt = null;
       if (m[key]) for (var j = i + 1; j < bays.length; j++) if (!m[bk(a2.id, S.iside, bays[j])]) { nxt = bays[j]; break; }
@@ -1527,12 +1553,13 @@ body.light .item.late small { color: #c0322b; } body.light .item.late { border-c
     if (k === "iall") {
       if (!S.confirm) { S.confirm = "iall"; S.toast = "Tap again to mark every bay on this side"; S.focus = "iall"; render(); return true; }
       var a3 = INV_AREAS[S.iarea], m3 = S.imode === "cc" ? INV.c : INV.p;
-      invBays(a3, S.iside).forEach(function (b) { var kk = bk(a3.id, S.iside, b); if (!m3[kk]) m3[kk] = S.date; });
+      invBays(a3, S.iside).forEach(function (b) { var kk = bk(a3.id, S.iside, b); if (!m3[kk]) { m3[kk] = S.date; invStamp((S.imode === "cc" ? "c~" : "p~") + kk); } });
       saveInv(); S.confirm = false; S.focus = "iall"; render(); return true;
     }
     if (k === "isc") {
       var sk = INV_AREAS[S.iarea].id + ":" + S.iside;
       if (INV.sc[sk]) delete INV.sc[sk]; else INV.sc[sk] = S.date;
+      invStamp("sc~" + sk);
       saveInv(); S.focus = "isc"; render(); return true;
     }
     if (k === "inext") {
@@ -1884,6 +1911,15 @@ body.light .item.late small { color: #c0322b; } body.light .item.late { border-c
         Object.keys(remote).forEach(function (k) {
           var r = remote[k]; if (!r || !inWindow(k)) return;
           var has = localStorage.getItem(k) !== null, lu = SU[k] || (has ? 1 : 0);
+          if (k === INV_K && has) {
+            var mine = null, theirs = null; try { mine = JSON.parse(localStorage.getItem(k)); theirs = JSON.parse(r.v); } catch (e) {}
+            if (mine && theirs) {
+              var mg = JSON.stringify(invMerge(mine, theirs));
+              if (mg !== localStorage.getItem(k)) { try { localStorage.setItem(k, mg); } catch (e) {} changed = true; }
+              SU[k] = mg !== r.v ? Math.max(r.u || 0, lu) + 1 : Math.max(r.u || 0, lu);   /* newer than the server copy when it's missing anything */
+              return;
+            }
+          }
           if ((r.u || 0) > lu) { try { localStorage.setItem(k, r.v); } catch (e) {} SU[k] = r.u; changed = true; }
         });
         walkKeys().forEach(function (k) {
