@@ -1150,7 +1150,43 @@ body.light .item.late small { color: #c0322b; } body.light .item.late { border-c
   if (IS_PHONE) document.body.classList.add("light");
   var BG_KEY = "plw-bg-", bgMenu = false;
   function pageKey() { return { hobs: "history", hist: "history", hday: "history", hweek: "history", hub: "hub", list: "tasks", obsdone: "tasks", home: "home", zone: "areas", sum: "summary", notes: "notes", note: "notes", write: "notes", inv: "inventory", invareas: "inventory", invside: "inventory", invph: "inventory", invpic: "inventory" }[S.view] || "home"; }
-  function getBg(k) { try { return localStorage.getItem(BG_KEY + k) || ""; } catch (e) { return ""; } }
+  /* Pictures live in the phone's larger picture storage (IndexedDB), not the small 5 MB box the checklists use. */
+  var BGS = {}, bgDB = null;
+  function bgOpen(cb) {
+    if (bgDB) return cb(bgDB);
+    try {
+      var r = indexedDB.open("plw-bg", 1);
+      r.onupgradeneeded = function () { r.result.createObjectStore("b"); };
+      r.onsuccess = function () { bgDB = r.result; cb(bgDB); };
+      r.onerror = function () { cb(null); };
+    } catch (e) { cb(null); }
+  }
+  function bgPut(k, url, cb) {
+    bgOpen(function (db) {
+      if (!db) return cb(false);
+      try { var tx = db.transaction("b", "readwrite"); tx.objectStore("b").put(url, k); tx.oncomplete = function () { BGS[k] = url; cb(true); }; tx.onerror = tx.onabort = function () { cb(false); }; }
+      catch (e) { cb(false); }
+    });
+  }
+  function bgDel(k) {
+    delete BGS[k]; try { localStorage.removeItem(k); } catch (e) {}
+    bgOpen(function (db) { if (db) try { db.transaction("b", "readwrite").objectStore("b").delete(k); } catch (e) {} });
+  }
+  function bgLoad() {
+    if (!IS_PHONE) return;
+    bgOpen(function (db) {
+      if (!db) return;
+      var cur = db.transaction("b").objectStore("b").openCursor();
+      cur.onsuccess = function () {
+        var c = cur.result; if (c) { BGS[c.key] = c.value; c.continue(); return; }
+        /* move any older pictures out of the small box to free room for the checklists */
+        var old = []; try { for (var i = 0; i < localStorage.length; i++) { var lk = localStorage.key(i); if (lk && lk.indexOf(BG_KEY) === 0) old.push(lk); } } catch (e) {}
+        old.forEach(function (lk) { var v = localStorage.getItem(lk); bgPut(lk, v, function (ok) { if (ok) try { localStorage.removeItem(lk); } catch (e) {} }); });
+        if (Object.keys(BGS).length) render();
+      };
+    });
+  }
+  function getBg(k) { if (BGS[BG_KEY + k]) return BGS[BG_KEY + k]; try { return localStorage.getItem(BG_KEY + k) || ""; } catch (e) { return ""; } }
   function applyBg() {
     var url = IS_PHONE ? getBg(pageKey()) : "";
     document.body.classList.toggle("has-bg", !!url);
@@ -1165,7 +1201,7 @@ body.light .item.late small { color: #c0322b; } body.light .item.late { border-c
     if (bgMenu && has) {
       top.insertAdjacentHTML("afterend", '<div class="bgmenu"><button id="bgchange">Change picture</button><button id="bgremove">Remove picture</button></div>');
       document.getElementById("bgchange").onclick = function () { bgMenu = false; document.getElementById("bgfile").click(); };
-      document.getElementById("bgremove").onclick = function () { try { localStorage.removeItem(BG_KEY + pageKey()); } catch (e) {} bgMenu = false; S.toast = "Picture removed"; render(); };
+      document.getElementById("bgremove").onclick = function () { bgDel(BG_KEY + pageKey()); bgMenu = false; S.toast = "Picture removed"; render(); };
     }
   }
   /* Shrink the photo so it fits in the phone's storage, then save it for this screen. */
@@ -1176,16 +1212,15 @@ body.light .item.late small { color: #c0322b; } body.light .item.late { border-c
     rd.onload = function () {
       var img = new Image();
       img.onload = function () {
-        var max = 1280, sc = Math.min(1, max / Math.max(img.width, img.height));
+        var max = 1600, sc = Math.min(1, max / Math.max(img.width, img.height));
         var c = document.createElement("canvas"); c.width = Math.round(img.width * sc); c.height = Math.round(img.height * sc);
         c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
-        var url = c.toDataURL("image/jpeg", 0.72);
-        try { localStorage.setItem(k, url); }
-        catch (err) {
-          try { url = c.toDataURL("image/jpeg", 0.5); localStorage.setItem(k, url); }
-          catch (err2) { S.toast = "That picture is too big. Try another, or remove one from another screen."; render(); return; }
-        }
-        bgMenu = false; render();
+        bgPut(k, c.toDataURL("image/jpeg", 0.75), function (ok) {
+          if (ok) { try { localStorage.removeItem(k); } catch (e) {} bgMenu = false; S.toast = "Background saved"; render(); return; }
+          var url = c.toDataURL("image/jpeg", 0.5);   /* no picture storage on this browser: fall back to the small box */
+          try { localStorage.setItem(k, url); BGS[k] = url; bgMenu = false; render(); }
+          catch (err) { S.toast = "That picture is too big. Try another, or remove one from another screen."; render(); }
+        });
       };
       img.onerror = function () { S.toast = "Couldn't open that picture. Try a different one."; render(); };
       img.src = rd.result;
@@ -1403,7 +1438,7 @@ body.light .item.late small { color: #c0322b; } body.light .item.late { border-c
       cur.onsuccess = function () { var c = cur.result; if (c) { out.push(c.value); c.continue(); } else { PH = out.sort(function (a, b) { return b.at - a.at; }); if (/^inv/.test(S.view)) render(); } };
     });
   }
-  phLoad();
+  phLoad(); bgLoad();
   function invPhotos(skey) { return PH.filter(function (p) { return p.side === skey; }); }
   function phAdd(skey, url) {
     var rec = { id: uid(), side: skey, at: Date.now(), url: url };
